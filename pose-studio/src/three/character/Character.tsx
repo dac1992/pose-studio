@@ -16,6 +16,9 @@ export function Character() {
   const character = useMemo(() => createCharacter(presetId), [presetId])
 
   function handleClick(event: ThreeEvent<MouseEvent>) {
+    if (event.delta > 3) {
+      return
+    }
     event.stopPropagation()
     const bone = readBoneFromPointerEvent(event)
     if (bone) {

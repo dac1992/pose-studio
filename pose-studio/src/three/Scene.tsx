@@ -1,7 +1,9 @@
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { usePoseStore } from '../store/usePoseStore'
 import { useViewStore } from '../store/useViewStore'
 import { Character } from './character/Character'
+import { IKHandles } from './pose/IKHandles'
 import { PoseController } from './pose/PoseController'
 import { SelectionMarker } from './pose/SelectionMarker'
 import { VIEW_TARGET, ViewCamera } from './ViewCamera'
@@ -10,6 +12,7 @@ export function Scene() {
   const view = useViewStore((state) => state.view)
   const nonce = useViewStore((state) => state.nonce)
   const gridVisible = useViewStore((state) => state.gridVisible)
+  const isIkDragging = usePoseStore((state) => state.isIkDragging)
 
   return (
     <>
@@ -52,10 +55,12 @@ export function Scene() {
       <Character />
       <PoseController />
       <SelectionMarker />
+      <IKHandles />
 
       <OrbitControls
         key={`orbit-${view}-${nonce}`}
         makeDefault
+        enabled={!isIkDragging}
         target={VIEW_TARGET}
         enableDamping
         dampingFactor={0.08}

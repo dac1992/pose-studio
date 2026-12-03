@@ -2,30 +2,50 @@ import { create } from 'zustand'
 import type { CharacterObject } from '../types/character'
 import type {
   BoneRotations,
-  PoseSnapshot,
+  LimbId,
+  PoleAngles,
   RootOffset,
   RotationAxis,
 } from '../types/pose'
 import { ZERO_ROTATION } from '../types/pose'
 import { applyPoseToCharacter } from '../three/pose/applyPose'
 import { mirrorBoneName, mirrorBoneRotations } from '../three/pose/mirrorPose'
+import {
+  getLimbTipPosition,
+  solveTwoBoneIK,
+} from '../three/pose/TwoBoneIK'
 import { useCharacterStore } from './useCharacterStore'
+import {
+  applyChange,
+  clampRawRotation,
+  clampRoot,
+  clampRotation,
+  cloneBones,
+  MAX_HISTORY,
+  pushPast,
+  snapshotOf,
+  snapshotsEqual,
+  type PoseHistoryState,
+} from './poseHistory'
 
-const MAX_HISTORY = 20
 const HIPS_BONE = 'mixamorig:Hips'
 
-type PoseState = {
-  bones: BoneRotations
+function createInitialPoleAngles(): PoleAngles {
+  return { leftArm: 0, rightArm: 0, leftLeg: 0, rightLeg: 0 }
+}
+
+type PoseState = PoseHistoryState & {
   defaults: BoneRotations
-  rootOffset: RootOffset
   selectedBone: string | null
-  past: PoseSnapshot[]
-  future: PoseSnapshot[]
-  transaction: PoseSnapshot | null
+  poleAngles: PoleAngles
+  isIkDragging: boolean
   initialize: (character: CharacterObject) => void
   selectBone: (bone: string | null) => void
   setBoneRotation: (bone: string, axis: RotationAxis, value: number) => void
+  setBoneRotations: (rotations: BoneRotations) => void
   setRootOffset: (axis: 0 | 1 | 2, value: number) => void
+  setPoleAngle: (limb: LimbId, value: number) => void
+  setIkDragging: (dragging: boolean) => void
   beginTransaction: () => void
   endTransaction: () => void
   undo: () => void
@@ -33,82 +53,6 @@ type PoseState = {
   resetPose: () => void
   mirrorPose: () => void
   groundPose: () => void
-}
-
-function cloneBones(bones: BoneRotations): BoneRotations {
-  const clone: BoneRotations = {}
-  for (const [name, rotation] of Object.entries(bones)) {
-    clone[name] = { ...rotation }
-  }
-  return clone
-}
-
-function snapshotOf(state: PoseState): PoseSnapshot {
-  return {
-    bones: state.bones,
-    rootOffset: [...state.rootOffset],
-  }
-}
-
-function snapshotsEqual(first: PoseSnapshot, second: PoseSnapshot): boolean {
-  if (
-    first.rootOffset[0] !== second.rootOffset[0] ||
-    first.rootOffset[1] !== second.rootOffset[1] ||
-    first.rootOffset[2] !== second.rootOffset[2]
-  ) {
-    return false
-  }
-
-  const firstEntries = Object.entries(first.bones)
-  if (firstEntries.length !== Object.keys(second.bones).length) {
-    return false
-  }
-
-  for (const [name, rotation] of firstEntries) {
-    const other = second.bones[name]
-    if (
-      !other ||
-      rotation.x !== other.x ||
-      rotation.y !== other.y ||
-      rotation.z !== other.z
-    ) {
-      return false
-    }
-  }
-
-  return true
-}
-
-function pushPast(
-  past: PoseSnapshot[],
-  snapshot: PoseSnapshot,
-): PoseSnapshot[] {
-  return [...past, snapshot].slice(-MAX_HISTORY)
-}
-
-function clampRotation(value: number): number {
-  return Math.round(Math.min(180, Math.max(-180, value)))
-}
-
-function clampRoot(value: number): number {
-  return Math.min(5, Math.max(-5, value))
-}
-
-function applyChange(
-  state: PoseState,
-  bones: BoneRotations,
-  rootOffset: RootOffset,
-): Partial<PoseState> {
-  if (state.transaction) {
-    return { bones, rootOffset, future: [] }
-  }
-
-  return {
-    bones,
-    rootOffset,
-    past: pushPast(state.past, snapshotOf(state)),
-    future: [],
-  }
 }
 
 export const usePoseStore = create<PoseState>((set, get) => ({
@@ -119,6 +63,8 @@ export const usePoseStore = create<PoseState>((set, get) => ({
   past: [],
   future: [],
   transaction: null,
+  poleAngles: createInitialPoleAngles(),
+  isIkDragging: false,
 
   initialize: (character) => {
     const defaults = cloneBones(character.defaultPose)
@@ -134,6 +80,8 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       past: [],
       future: [],
       transaction: null,
+      poleAngles: createInitialPoleAngles(),
+      isIkDragging: false,
     })
   },
 
@@ -149,6 +97,19 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       return applyChange(state, nextBones, state.rootOffset)
     }),
 
+  setBoneRotations: (rotations) =>
+    set((state) => {
+      const nextBones: BoneRotations = { ...state.bones }
+      for (const [name, rotation] of Object.entries(rotations)) {
+        nextBones[name] = {
+          x: clampRawRotation(rotation.x),
+          y: clampRawRotation(rotation.y),
+          z: clampRawRotation(rotation.z),
+        }
+      }
+      return applyChange(state, nextBones, state.rootOffset)
+    }),
+
   setRootOffset: (axis, value) =>
     set((state) => {
       const nextOffset: RootOffset = [
@@ -159,6 +120,39 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       nextOffset[axis] = clampRoot(value)
       return applyChange(state, state.bones, nextOffset)
     }),
+
+  setPoleAngle: (limb, value) => {
+    const character = useCharacterStore.getState().character
+    if (!character) {
+      return
+    }
+
+    const state = get()
+    const angle = ((Math.round(value) % 360) + 360) % 360
+    const nextAngles: PoleAngles = { ...state.poleAngles, [limb]: angle }
+
+    applyPoseToCharacter(character, state.bones, state.rootOffset)
+    const tip = getLimbTipPosition(character, limb)
+    const solution = tip ? solveTwoBoneIK(character, limb, tip, angle) : null
+
+    if (!solution) {
+      set({ poleAngles: nextAngles })
+      return
+    }
+
+    set((current) => {
+      const nextBones: BoneRotations = {
+        ...current.bones,
+        ...solution.rotations,
+      }
+      return {
+        ...applyChange(current, nextBones, current.rootOffset),
+        poleAngles: nextAngles,
+      }
+    })
+  },
+
+  setIkDragging: (isIkDragging) => set({ isIkDragging }),
 
   beginTransaction: () =>
     set((state) =>

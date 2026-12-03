@@ -1,6 +1,7 @@
-import { EmptyHint } from '../ui/EmptyHint'
 import { PanelSection } from '../ui/PanelSection'
 import { ExportPanel } from '../panels/ExportPanel'
+import { FingerPanel } from '../panels/FingerPanel'
+import { IKPolePanel } from '../panels/IKPolePanel'
 import { PoseInspector } from '../panels/PoseInspector'
 
 export function RightPanel() {
@@ -10,8 +11,12 @@ export function RightPanel() {
         <PoseInspector />
       </PanelSection>
 
+      <PanelSection title="IK 极向量">
+        <IKPolePanel />
+      </PanelSection>
+
       <PanelSection title="手指">
-        <EmptyHint>选择左手或右手调整手指</EmptyHint>
+        <FingerPanel />
       </PanelSection>
 
       <PanelSection title="AI 摆姿势">

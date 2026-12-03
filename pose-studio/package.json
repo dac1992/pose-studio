@@ -19,7 +19,9 @@
     "verify:samples": "tsx tools/export-sample.ts all && node tools/validate-glb.mjs tools/output/character-male.glb tools/output/character-female.glb tools/output/character-old.glb tools/output/character-child.glb",
     "screenshot": "node tools/screenshot.mjs",
     "smoke": "node tools/smoke.mjs",
-    "smoke:pose": "node tools/pose-smoke.mjs"
+    "smoke:pose": "node tools/pose-smoke.mjs",
+    "smoke:ik": "node tools/ik-smoke.mjs",
+    "test:ik": "tsx tools/ik-solve-test.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
