@@ -1,4 +1,5 @@
 import type { Group, Skeleton } from 'three'
+import type { BoneRotations, RootOffset } from './pose'
 
 export type CharacterPresetId = 'male' | 'female' | 'old' | 'child'
 
@@ -47,7 +48,10 @@ export type CharacterObject = {
   skeleton: Skeleton
   presetId: CharacterPresetId
   color: string
+  defaultPose: BoneRotations
+  defaultRootPosition: RootOffset
   setColor: (color: string) => void
   setFaceMarkerVisible: (visible: boolean) => void
+  getLowestFootY: () => number
   dispose: () => void
 }

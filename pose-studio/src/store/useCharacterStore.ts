@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import type { Group } from 'three'
-import type { CharacterPresetId } from '../types/character'
+import type { CharacterObject, CharacterPresetId } from '../types/character'
 import {
   CHARACTER_PRESET_LIST,
   DEFAULT_PRESET_ID,
@@ -15,11 +14,11 @@ type CharacterState = {
   color: string
   colors: Record<CharacterPresetId, string>
   showFaceMarker: boolean
-  root: Group | null
+  character: CharacterObject | null
   setPreset: (presetId: CharacterPresetId) => void
   setColor: (color: string) => void
   setShowFaceMarker: (show: boolean) => void
-  setRoot: (root: Group | null) => void
+  setCharacter: (character: CharacterObject | null) => void
 }
 
 export const useCharacterStore = create<CharacterState>((set) => ({
@@ -27,7 +26,7 @@ export const useCharacterStore = create<CharacterState>((set) => ({
   color: INITIAL_COLORS[DEFAULT_PRESET_ID],
   colors: INITIAL_COLORS,
   showFaceMarker: true,
-  root: null,
+  character: null,
   setPreset: (presetId) =>
     set((state) => ({ presetId, color: state.colors[presetId] })),
   setColor: (color) =>
@@ -36,5 +35,5 @@ export const useCharacterStore = create<CharacterState>((set) => ({
       colors: { ...state.colors, [state.presetId]: color },
     })),
   setShowFaceMarker: (showFaceMarker) => set({ showFaceMarker }),
-  setRoot: (root) => set({ root }),
+  setCharacter: (character) => set({ character }),
 }))

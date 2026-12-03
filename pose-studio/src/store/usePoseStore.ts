@@ -1,0 +1,280 @@
+import { create } from 'zustand'
+import type { CharacterObject } from '../types/character'
+import type {
+  BoneRotations,
+  PoseSnapshot,
+  RootOffset,
+  RotationAxis,
+} from '../types/pose'
+import { ZERO_ROTATION } from '../types/pose'
+import { applyPoseToCharacter } from '../three/pose/applyPose'
+import { mirrorBoneName, mirrorBoneRotations } from '../three/pose/mirrorPose'
+import { useCharacterStore } from './useCharacterStore'
+
+const MAX_HISTORY = 20
+const HIPS_BONE = 'mixamorig:Hips'
+
+type PoseState = {
+  bones: BoneRotations
+  defaults: BoneRotations
+  rootOffset: RootOffset
+  selectedBone: string | null
+  past: PoseSnapshot[]
+  future: PoseSnapshot[]
+  transaction: PoseSnapshot | null
+  initialize: (character: CharacterObject) => void
+  selectBone: (bone: string | null) => void
+  setBoneRotation: (bone: string, axis: RotationAxis, value: number) => void
+  setRootOffset: (axis: 0 | 1 | 2, value: number) => void
+  beginTransaction: () => void
+  endTransaction: () => void
+  undo: () => void
+  redo: () => void
+  resetPose: () => void
+  mirrorPose: () => void
+  groundPose: () => void
+}
+
+function cloneBones(bones: BoneRotations): BoneRotations {
+  const clone: BoneRotations = {}
+  for (const [name, rotation] of Object.entries(bones)) {
+    clone[name] = { ...rotation }
+  }
+  return clone
+}
+
+function snapshotOf(state: PoseState): PoseSnapshot {
+  return {
+    bones: state.bones,
+    rootOffset: [...state.rootOffset],
+  }
+}
+
+function snapshotsEqual(first: PoseSnapshot, second: PoseSnapshot): boolean {
+  if (
+    first.rootOffset[0] !== second.rootOffset[0] ||
+    first.rootOffset[1] !== second.rootOffset[1] ||
+    first.rootOffset[2] !== second.rootOffset[2]
+  ) {
+    return false
+  }
+
+  const firstEntries = Object.entries(first.bones)
+  if (firstEntries.length !== Object.keys(second.bones).length) {
+    return false
+  }
+
+  for (const [name, rotation] of firstEntries) {
+    const other = second.bones[name]
+    if (
+      !other ||
+      rotation.x !== other.x ||
+      rotation.y !== other.y ||
+      rotation.z !== other.z
+    ) {
+      return false
+    }
+  }
+
+  return true
+}
+
+function pushPast(
+  past: PoseSnapshot[],
+  snapshot: PoseSnapshot,
+): PoseSnapshot[] {
+  return [...past, snapshot].slice(-MAX_HISTORY)
+}
+
+function clampRotation(value: number): number {
+  return Math.round(Math.min(180, Math.max(-180, value)))
+}
+
+function clampRoot(value: number): number {
+  return Math.min(5, Math.max(-5, value))
+}
+
+function applyChange(
+  state: PoseState,
+  bones: BoneRotations,
+  rootOffset: RootOffset,
+): Partial<PoseState> {
+  if (state.transaction) {
+    return { bones, rootOffset, future: [] }
+  }
+
+  return {
+    bones,
+    rootOffset,
+    past: pushPast(state.past, snapshotOf(state)),
+    future: [],
+  }
+}
+
+export const usePoseStore = create<PoseState>((set, get) => ({
+  bones: {},
+  defaults: {},
+  rootOffset: [0, 0, 0],
+  selectedBone: null,
+  past: [],
+  future: [],
+  transaction: null,
+
+  initialize: (character) => {
+    const defaults = cloneBones(character.defaultPose)
+    const hasHips = character.skeleton.bones.some(
+      (bone) => bone.name === HIPS_BONE,
+    )
+
+    set({
+      defaults,
+      bones: cloneBones(defaults),
+      rootOffset: [0, 0, 0],
+      selectedBone: hasHips ? HIPS_BONE : null,
+      past: [],
+      future: [],
+      transaction: null,
+    })
+  },
+
+  selectBone: (bone) => set({ selectedBone: bone }),
+
+  setBoneRotation: (bone, axis, value) =>
+    set((state) => {
+      const current = state.bones[bone] ?? ZERO_ROTATION
+      const nextBones: BoneRotations = {
+        ...state.bones,
+        [bone]: { ...current, [axis]: clampRotation(value) },
+      }
+      return applyChange(state, nextBones, state.rootOffset)
+    }),
+
+  setRootOffset: (axis, value) =>
+    set((state) => {
+      const nextOffset: RootOffset = [
+        state.rootOffset[0],
+        state.rootOffset[1],
+        state.rootOffset[2],
+      ]
+      nextOffset[axis] = clampRoot(value)
+      return applyChange(state, state.bones, nextOffset)
+    }),
+
+  beginTransaction: () =>
+    set((state) =>
+      state.transaction ? state : { transaction: snapshotOf(state) },
+    ),
+
+  endTransaction: () =>
+    set((state) => {
+      if (!state.transaction) {
+        return state
+      }
+
+      const transaction = state.transaction
+      if (snapshotsEqual(transaction, snapshotOf(state))) {
+        return { transaction: null }
+      }
+
+      return {
+        transaction: null,
+        past: pushPast(state.past, transaction),
+        future: [],
+      }
+    }),
+
+  undo: () =>
+    set((state) => {
+      if (state.past.length === 0) {
+        return state
+      }
+
+      const previous = state.past[state.past.length - 1]
+      const past = state.past.slice(0, -1)
+      const future = [snapshotOf(state), ...state.future].slice(0, MAX_HISTORY)
+
+      return {
+        bones: previous.bones,
+        rootOffset: previous.rootOffset,
+        past,
+        future,
+        transaction: null,
+      }
+    }),
+
+  redo: () =>
+    set((state) => {
+      if (state.future.length === 0) {
+        return state
+      }
+
+      const next = state.future[0]
+      const future = state.future.slice(1)
+
+      return {
+        bones: next.bones,
+        rootOffset: next.rootOffset,
+        past: pushPast(state.past, snapshotOf(state)),
+        future,
+        transaction: null,
+      }
+    }),
+
+  resetPose: () =>
+    set((state) => {
+      const resetBones = cloneBones(state.defaults)
+      const resetOffset: RootOffset = [0, 0, 0]
+
+      if (
+        snapshotsEqual(snapshotOf(state), {
+          bones: resetBones,
+          rootOffset: resetOffset,
+        })
+      ) {
+        return state
+      }
+
+      return applyChange(state, resetBones, resetOffset)
+    }),
+
+  mirrorPose: () =>
+    set((state) => {
+      const nextBones = mirrorBoneRotations(state.bones)
+      const nextOffset: RootOffset = [
+        -state.rootOffset[0],
+        state.rootOffset[1],
+        state.rootOffset[2],
+      ]
+      const nextSelected = state.selectedBone
+        ? mirrorBoneName(state.selectedBone)
+        : null
+
+      return {
+        ...applyChange(state, nextBones, nextOffset),
+        selectedBone: nextSelected,
+      }
+    }),
+
+  groundPose: () => {
+    const character = useCharacterStore.getState().character
+    if (!character) {
+      return
+    }
+
+    const state = get()
+    applyPoseToCharacter(character, state.bones, state.rootOffset)
+    const lowest = character.getLowestFootY()
+
+    if (!Number.isFinite(lowest) || Math.abs(lowest) < 0.0005) {
+      return
+    }
+
+    const nextOffset: RootOffset = [
+      state.rootOffset[0],
+      clampRoot(state.rootOffset[1] - lowest),
+      state.rootOffset[2],
+    ]
+
+    set((current) => applyChange(current, current.bones, nextOffset))
+  },
+}))

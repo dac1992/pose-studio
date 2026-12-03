@@ -1,12 +1,13 @@
 import { EmptyHint } from '../ui/EmptyHint'
 import { PanelSection } from '../ui/PanelSection'
 import { ExportPanel } from '../panels/ExportPanel'
+import { PoseInspector } from '../panels/PoseInspector'
 
 export function RightPanel() {
   return (
     <aside className="flex w-[300px] shrink-0 flex-col overflow-y-auto border-l border-white/10 bg-[#0d0d12]">
       <PanelSection title="姿势">
-        <EmptyHint>点击视口中的关节开始调整</EmptyHint>
+        <PoseInspector />
       </PanelSection>
 
       <PanelSection title="手指">

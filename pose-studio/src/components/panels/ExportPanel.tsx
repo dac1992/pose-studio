@@ -9,23 +9,23 @@ type ExportStatus =
   | { kind: 'error'; message: string }
 
 export function ExportPanel() {
-  const root = useCharacterStore((state) => state.root)
+  const character = useCharacterStore((state) => state.character)
   const showFaceMarker = useCharacterStore((state) => state.showFaceMarker)
   const [filename, setFilename] = useState('character-pose')
   const [status, setStatus] = useState<ExportStatus>({ kind: 'idle' })
 
   const exporting = status.kind === 'exporting'
-  const disabled = !root || exporting
+  const disabled = !character || exporting
 
   async function handleExport() {
-    if (!root) {
+    if (!character) {
       setStatus({ kind: 'error', message: '角色尚未加载完成' })
       return
     }
 
     setStatus({ kind: 'exporting' })
     try {
-      const savedName = await exportCharacterGLB(root, filename)
+      const savedName = await exportCharacterGLB(character.root, filename)
       setStatus({ kind: 'success', message: `已导出 ${savedName}` })
     } catch (error) {
       setStatus({
