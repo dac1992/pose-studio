@@ -1,0 +1,27 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+
+# Planning documents stay out of git
+Product-Spec.md
+Product-Spec-CHANGELOG.md
+DEV-PLAN.md
+Design-Brief.md
+
+# Downloaded animation assets (licensing + size)
+pose-studio/public/animations/local/
+
+# Logs
+*.log
+pose-studio/.dev.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Code review state
+.claude/.needs-review
