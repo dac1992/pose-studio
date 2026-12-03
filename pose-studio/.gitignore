@@ -2,3 +2,7 @@ node_modules/
 dist/
 .dev.log
 public/animations/local/
+tools/output/
+.env
+.env.*
+!.env.example

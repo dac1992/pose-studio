@@ -1,5 +1,6 @@
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { Character } from './character/Character'
 
 export function Scene() {
   return (
@@ -9,19 +10,34 @@ export function Scene() {
 
       <ambientLight intensity={0.55} />
       <hemisphereLight args={['#c7d2fe', '#171720', 0.55]} />
-      <directionalLight position={[4, 6, 3]} intensity={2.2} color="#ffffff" />
-      <directionalLight position={[-4, 3, -2]} intensity={0.7} color="#93c5fd" />
+      <directionalLight
+        position={[3.5, 5.5, 3]}
+        intensity={2.4}
+        color="#ffffff"
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-left={-3}
+        shadow-camera-right={3}
+        shadow-camera-top={3}
+        shadow-camera-bottom={-3}
+        shadow-camera-near={0.1}
+        shadow-camera-far={20}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+      />
+      <directionalLight position={[-4, 3, -2]} intensity={0.65} color="#93c5fd" />
+      <directionalLight position={[0, 2.4, 4]} intensity={0.55} color="#e2e8f0" />
 
       <group>
-        <mesh rotation-x={-Math.PI / 2} position-y={-0.002}>
+        <mesh rotation-x={-Math.PI / 2} position-y={-0.002} receiveShadow>
           <circleGeometry args={[2.2, 64]} />
           <meshStandardMaterial color="#13131a" roughness={0.95} metalness={0} />
         </mesh>
-        <gridHelper
-          args={[12, 24, '#2a2a38', '#181820']}
-          position-y={0.001}
-        />
+        <gridHelper args={[12, 24, '#2a2a38', '#181820']} position-y={0.001} />
       </group>
+
+      <Character />
 
       <OrbitControls
         makeDefault

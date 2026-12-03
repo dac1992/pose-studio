@@ -5,6 +5,7 @@ export function Viewport() {
   return (
     <div className="absolute inset-0">
       <Canvas
+        shadows="percentage"
         dpr={[1, 2]}
         gl={{ antialias: true }}
         camera={{ position: [2.4, 1.7, 3.4], fov: 42, near: 0.05, far: 100 }}

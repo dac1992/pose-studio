@@ -12,7 +12,13 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "start": "tsx server/index.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "export:sample": "tsx tools/export-sample.ts",
+    "export:samples": "tsx tools/export-sample.ts all",
+    "validate:glb": "node tools/validate-glb.mjs",
+    "verify:samples": "tsx tools/export-sample.ts all && node tools/validate-glb.mjs tools/output/character-male.glb tools/output/character-female.glb tools/output/character-old.glb tools/output/character-child.glb",
+    "screenshot": "node tools/screenshot.mjs",
+    "smoke": "node tools/smoke.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
@@ -32,6 +38,8 @@
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.3.1",
     "concurrently": "10.1.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.65.2",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

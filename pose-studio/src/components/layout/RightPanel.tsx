@@ -1,8 +1,6 @@
 import { EmptyHint } from '../ui/EmptyHint'
 import { PanelSection } from '../ui/PanelSection'
-
-const buttonDisabledClass =
-  'w-full cursor-not-allowed rounded-md bg-cyan-500/15 px-3 py-2 text-xs font-medium text-cyan-200/40'
+import { ExportPanel } from '../panels/ExportPanel'
 
 export function RightPanel() {
   return (
@@ -23,21 +21,17 @@ export function RightPanel() {
           aria-label="姿势描述"
           className="w-full resize-none rounded-md border border-white/10 bg-black/20 px-3 py-2 text-xs text-zinc-500 placeholder:text-zinc-500"
         />
-        <button type="button" disabled className={`mt-2 ${buttonDisabledClass}`}>
+        <button
+          type="button"
+          disabled
+          className="mt-2 w-full cursor-not-allowed rounded-md bg-cyan-500/15 px-3 py-2 text-xs font-medium text-cyan-200/40"
+        >
           AI 摆姿势
         </button>
       </PanelSection>
 
       <PanelSection title="导出">
-        <div className="flex items-center justify-between text-[11px] text-zinc-500">
-          <span>格式</span>
-          <span className="rounded bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
-            GLB
-          </span>
-        </div>
-        <button type="button" disabled className={`mt-2 ${buttonDisabledClass}`}>
-          导出 GLB
-        </button>
+        <ExportPanel />
       </PanelSection>
     </aside>
   )

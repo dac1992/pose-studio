@@ -1,7 +1,14 @@
+import { CHARACTER_PRESETS } from '../../three/character/presets'
+import { useCharacterStore } from '../../store/useCharacterStore'
+
 const iconButtonClass =
   'flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/5 hover:text-zinc-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
 
 export function TopBar() {
+  const presetId = useCharacterStore((state) => state.presetId)
+  const color = useCharacterStore((state) => state.color)
+  const preset = CHARACTER_PRESETS[presetId]
+
   return (
     <header className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#101014] px-4">
       <div className="flex items-center gap-3">
@@ -11,9 +18,12 @@ export function TopBar() {
         <h1 className="text-sm font-semibold tracking-wide">人形姿势工坊</h1>
       </div>
 
-      <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-400">
-        <span className="h-1.5 w-1.5 rounded-full bg-zinc-500" />
-        未选择角色
+      <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-300">
+        <span
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ backgroundColor: color }}
+        />
+        {preset.label} · {preset.height.toFixed(2)}m
       </div>
 
       <div className="flex items-center gap-1">
