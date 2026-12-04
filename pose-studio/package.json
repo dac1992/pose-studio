@@ -25,12 +25,14 @@
     "smoke:anim": "node tools/anim-smoke.mjs",
     "smoke:actions": "node tools/actions-smoke.mjs",
     "smoke:export": "node tools/export-smoke.mjs",
+    "smoke:persist": "node tools/persist-smoke.mjs",
     "smoke:webgl": "node tools/webgl-fallback-smoke.mjs",
     "smoke:orbit": "node tools/orbit-smoke.mjs",
     "test:ik": "tsx tools/ik-solve-test.ts",
     "test:retarget": "tsx tools/retarget-test.ts",
     "test:anim-ground": "tsx tools/anim-ground-test.ts",
-    "test:export-validation": "tsx tools/export-validation-test.ts"
+    "test:export-validation": "tsx tools/export-validation-test.ts",
+    "test:serialization": "tsx tools/serialization-test.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

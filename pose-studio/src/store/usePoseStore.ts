@@ -16,6 +16,12 @@ import {
   solveTwoBoneIK,
 } from '../three/pose/TwoBoneIK'
 import { useCharacterStore } from './useCharacterStore'
+import { sanitizePose } from '../lib/serialization'
+import {
+  loadStored,
+  saveStored,
+  STORAGE_KEYS,
+} from '../lib/storage'
 import {
   applyChange,
   clampRawRotation,
@@ -35,12 +41,21 @@ function createInitialPoleAngles(): PoleAngles {
   return { leftArm: 0, rightArm: 0, leftLeg: 0, rightLeg: 0 }
 }
 
+const storedPose = loadStored(STORAGE_KEYS.pose, sanitizePose, null)
+
+type InitializeOptions = {
+  preservePose?: boolean
+}
+
 type PoseState = PoseHistoryState & {
   defaults: BoneRotations
   selectedBone: string | null
   poleAngles: PoleAngles
   isIkDragging: boolean
-  initialize: (character: CharacterObject) => void
+  initialize: (
+    character: CharacterObject,
+    options?: InitializeOptions,
+  ) => void
   selectBone: (bone: string | null) => void
   setBoneRotation: (bone: string, axis: RotationAxis, value: number) => void
   setBoneRotations: (rotations: BoneRotations) => void
@@ -58,9 +73,9 @@ type PoseState = PoseHistoryState & {
 }
 
 export const usePoseStore = create<PoseState>((set, get) => ({
-  bones: {},
+  bones: storedPose?.bones ?? {},
   defaults: {},
-  rootOffset: [0, 0, 0],
+  rootOffset: storedPose?.rootOffset ?? [0, 0, 0],
   selectedBone: null,
   past: [],
   future: [],
@@ -68,16 +83,22 @@ export const usePoseStore = create<PoseState>((set, get) => ({
   poleAngles: createInitialPoleAngles(),
   isIkDragging: false,
 
-  initialize: (character) => {
+  initialize: (character, options) => {
     const defaults = cloneBones(character.defaultPose)
     const hasHips = character.skeleton.bones.some(
       (bone) => bone.name === HIPS_BONE,
     )
+    const current = get()
+    const preserve =
+      options?.preservePose === true &&
+      Object.keys(current.bones).length > 0
 
     set({
       defaults,
-      bones: cloneBones(defaults),
-      rootOffset: [0, 0, 0],
+      bones: preserve ? cloneBones(current.bones) : cloneBones(defaults),
+      rootOffset: preserve
+        ? [...current.rootOffset]
+        : [0, 0, 0],
       selectedBone: hasHips ? HIPS_BONE : null,
       past: [],
       future: [],
@@ -295,3 +316,15 @@ export const usePoseStore = create<PoseState>((set, get) => ({
     set((current) => applyChange(current, current.bones, nextOffset))
   },
 }))
+
+usePoseStore.subscribe((state, previous) => {
+  if (
+    state.bones !== previous.bones ||
+    state.rootOffset !== previous.rootOffset
+  ) {
+    saveStored(STORAGE_KEYS.pose, {
+      bones: state.bones,
+      rootOffset: state.rootOffset,
+    })
+  }
+})

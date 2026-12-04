@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useCharacterStore } from '../../store/useCharacterStore'
 import { usePoseStore } from '../../store/usePoseStore'
@@ -14,6 +14,7 @@ export function Character() {
   const selectBone = usePoseStore((state) => state.selectBone)
 
   const character = useMemo(() => createCharacter(presetId), [presetId])
+  const hydratedRef = useRef(false)
 
   function handleClick(event: ThreeEvent<MouseEvent>) {
     if (event.delta > 3) {
@@ -36,7 +37,10 @@ export function Character() {
 
   useEffect(() => {
     setCharacter(character)
-    initializePose(character)
+    initializePose(character, {
+      preservePose: !hydratedRef.current,
+    })
+    hydratedRef.current = true
     return () => {
       setCharacter(null)
     }

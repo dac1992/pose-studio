@@ -1,9 +1,9 @@
-import { EmptyHint } from '../ui/EmptyHint'
 import { PanelSection } from '../ui/PanelSection'
 import { ActionLibrary } from '../panels/ActionLibrary'
 import { CharacterPanel } from '../panels/CharacterPanel'
 import { ColorPanel } from '../panels/ColorPanel'
 import { FaceMarkerToggle } from '../panels/FaceMarkerToggle'
+import { SavedPosePanel } from '../panels/SavedPosePanel'
 
 export function LeftPanel() {
   return (
@@ -24,8 +24,8 @@ export function LeftPanel() {
         <ActionLibrary />
       </PanelSection>
 
-      <PanelSection title="自定义姿势">
-        <EmptyHint>还没有保存的姿势</EmptyHint>
+      <PanelSection title="自定义姿势" hint="保存 / 加载">
+        <SavedPosePanel />
       </PanelSection>
     </aside>
   )
