@@ -54,5 +54,6 @@ export type CharacterObject = {
   setColor: (color: string) => void
   setFaceMarkerVisible: (visible: boolean) => void
   getLowestFootY: () => number
+  getLowestBodyY: () => number
   dispose: () => void
 }

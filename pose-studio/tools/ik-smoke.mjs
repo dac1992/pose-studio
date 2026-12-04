@@ -41,6 +41,7 @@ await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' })
 await page.waitForTimeout(2500)
 
 const boneSelect = page.getByRole('combobox', { name: '骨骼' })
+const rightPanel = page.locator('aside').nth(1)
 
 async function selectBone(name) {
   await boneSelect.selectOption(name)
@@ -227,7 +228,9 @@ const gestures = [
 ]
 
 for (const gesture of gestures) {
-  await page.getByRole('button', { name: gesture.label, exact: true }).click()
+  await rightPanel
+    .getByRole('button', { name: gesture.label, exact: true })
+    .click()
   await page.waitForTimeout(350)
   await page.screenshot({
     path: join(outputDir, `gesture-${gesture.file}.png`),

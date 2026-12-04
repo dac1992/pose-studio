@@ -19,6 +19,8 @@ export type LimbId = 'leftArm' | 'rightArm' | 'leftLeg' | 'rightLeg'
 
 export type PoleAngles = Record<LimbId, number>
 
+export type GroundMode = 'feet' | 'body'
+
 /**
  * The pose store keeps Euler degrees as the canonical representation.
  * IK, animation and AI code must convert at the boundary and write back

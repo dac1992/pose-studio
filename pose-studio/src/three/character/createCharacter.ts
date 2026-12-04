@@ -44,6 +44,31 @@ export function createCharacter(presetId: CharacterPresetId): CharacterObject {
     }
   })
 
+  function computeLowest(filterFeet: boolean): number {
+    if (!skinIndexAttribute) {
+      return 0
+    }
+
+    built.root.updateMatrixWorld(true)
+    let lowest = Number.POSITIVE_INFINITY
+
+    for (let index = 0; index < positionAttribute.count; index += 1) {
+      const boneIndex = skinIndexAttribute.getX(index)
+      if (filterFeet && !footBoneIndices.has(boneIndex)) {
+        continue
+      }
+
+      lowestVertex.fromBufferAttribute(positionAttribute, index)
+      meshes.body.applyBoneTransform(index, lowestVertex)
+      meshes.body.localToWorld(lowestVertex)
+      if (lowestVertex.y < lowest) {
+        lowest = lowestVertex.y
+      }
+    }
+
+    return Number.isFinite(lowest) ? lowest : 0
+  }
+
   return {
     root: built.root,
     body: meshes.body,
@@ -59,28 +84,10 @@ export function createCharacter(presetId: CharacterPresetId): CharacterObject {
       meshes.faceMarker.visible = visible
     },
     getLowestFootY() {
-      if (!skinIndexAttribute) {
-        return 0
-      }
-
-      built.root.updateMatrixWorld(true)
-      let lowest = Number.POSITIVE_INFINITY
-
-      for (let index = 0; index < positionAttribute.count; index += 1) {
-        const boneIndex = skinIndexAttribute.getX(index)
-        if (!footBoneIndices.has(boneIndex)) {
-          continue
-        }
-
-        lowestVertex.fromBufferAttribute(positionAttribute, index)
-        meshes.body.applyBoneTransform(index, lowestVertex)
-        meshes.body.localToWorld(lowestVertex)
-        if (lowestVertex.y < lowest) {
-          lowest = lowestVertex.y
-        }
-      }
-
-      return Number.isFinite(lowest) ? lowest : 0
+      return computeLowest(true)
+    },
+    getLowestBodyY() {
+      return computeLowest(false)
     },
     dispose() {
       meshes.body.geometry.dispose()

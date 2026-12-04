@@ -69,7 +69,7 @@ export function ActionLibrary() {
       ) : null}
 
       <p className="text-[10px] leading-relaxed text-zinc-600">
-        CC0 · Quaternius Universal Animation Library
+        CC0 · Quaternius UAL1/UAL2 + 程序化动作
       </p>
     </div>
   )

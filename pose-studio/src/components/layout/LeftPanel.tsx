@@ -20,7 +20,7 @@ export function LeftPanel() {
         <FaceMarkerToggle />
       </PanelSection>
 
-      <PanelSection title="动作库" hint="4 个动作">
+      <PanelSection title="动作库" hint="16 个动作">
         <ActionLibrary />
       </PanelSection>
 

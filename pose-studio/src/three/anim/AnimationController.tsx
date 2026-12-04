@@ -28,6 +28,9 @@ export function AnimationController() {
   const seekNonce = useAnimationStore((state) => state.seekNonce)
   const restartNonce = useAnimationStore((state) => state.restartNonce)
   const isPlaying = useAnimationStore((state) => state.isPlaying)
+  const groundMode =
+    ACTIONS.find((item) => item.id === currentActionId)?.groundMode ??
+    'feet'
 
   const mixerRef = useRef<AnimationMixer | null>(null)
   const actionRef = useRef<AnimationAction | null>(null)
@@ -90,7 +93,7 @@ export function AnimationController() {
       try {
         const clip = await loadActionClip(
           activeCharacter,
-          activeDefinition.clip,
+          activeDefinition,
         )
         if (cancelled) {
           return
@@ -177,10 +180,10 @@ export function AnimationController() {
     action.time = progress * action.getClip().duration
     mixer.update(0)
     if (character) {
-      applyGroundCorrection(character)
+      applyGroundCorrection(character, groundMode)
     }
     useAnimationStore.getState().setProgress(progress)
-  }, [seekNonce, character])
+  }, [seekNonce, character, groundMode])
 
   useEffect(() => {
     const action = actionRef.current
@@ -194,10 +197,10 @@ export function AnimationController() {
     capturedRef.current = false
     mixer.update(0)
     if (character) {
-      applyGroundCorrection(character)
+      applyGroundCorrection(character, groundMode)
     }
     useAnimationStore.getState().setProgress(0)
-  }, [restartNonce, character])
+  }, [restartNonce, character, groundMode])
 
   useEffect(() => {
     setAnimationCaptureHandler(() => {
@@ -260,7 +263,7 @@ export function AnimationController() {
 
     mixer.update(delta)
     if (character) {
-      applyGroundCorrection(character)
+      applyGroundCorrection(character, groundMode)
     }
 
     progressTimer.current += delta

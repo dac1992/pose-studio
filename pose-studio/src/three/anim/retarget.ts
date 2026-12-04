@@ -9,6 +9,7 @@ import {
 } from 'three'
 import type { KeyframeTrack } from 'three'
 import type { CharacterObject } from '../../types/character'
+import type { GroundMode } from '../../types/pose'
 import { applyPoseToCharacter } from '../pose/applyPose'
 import { ANIMATION_BONE_MAP, HIP_SOURCE_BONE } from './boneMap'
 import type { RetargetSource } from './retargetSource'
@@ -36,6 +37,7 @@ export function retargetClip(
   source: RetargetSource,
   sourceClip: AnimationClip,
   fps = 30,
+  groundMode: GroundMode = 'feet',
 ): AnimationClip {
   applyPoseToCharacter(character, character.defaultPose, [0, 0, 0])
   character.root.updateMatrixWorld(true)
@@ -210,7 +212,10 @@ export function retargetClip(
     }
 
     character.root.updateMatrixWorld(true)
-    const lowestFoot = character.getLowestFootY()
+    const lowestFoot =
+      groundMode === 'body'
+        ? character.getLowestBodyY()
+        : character.getLowestFootY()
     if (lowestFoot < -0.001 && hipsBone) {
       hipPositions[frame * 3 + 1] -= lowestFoot
       hipsBone.position.y -= lowestFoot

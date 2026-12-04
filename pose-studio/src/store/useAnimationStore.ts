@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { ACTIONS } from '../config/actions'
 
 type AnimationState = {
   currentActionId: string | null
@@ -23,7 +24,6 @@ type AnimationState = {
   setCrossfade: (seconds: number) => void
   seek: (progress: number) => void
   setProgress: (progress: number) => void
-  reset: () => void
 }
 
 function clamp01(value: number): number {
@@ -45,13 +45,17 @@ export const useAnimationStore = create<AnimationState>((set, get) => ({
   requestNonce: 0,
 
   playAction: (actionId) =>
-    set((state) => ({
-      currentActionId: actionId,
-      requestNonce: state.requestNonce + 1,
-      isLoading: true,
-      error: null,
-      progress: 0,
-    })),
+    set((state) => {
+      const definition = ACTIONS.find((item) => item.id === actionId)
+      return {
+        currentActionId: actionId,
+        requestNonce: state.requestNonce + 1,
+        isLoading: true,
+        error: null,
+        progress: 0,
+        loop: definition?.loop ?? state.loop,
+      }
+    }),
 
   setLoaded: () =>
     set({ isLoading: false, isPlaying: true, error: null }),
@@ -90,16 +94,4 @@ export const useAnimationStore = create<AnimationState>((set, get) => ({
     })),
 
   setProgress: (progress) => set({ progress: clamp01(progress) }),
-
-  reset: () =>
-    set({
-      currentActionId: null,
-      isLoading: false,
-      isPlaying: false,
-      progress: 0,
-      seekProgress: 0,
-      seekNonce: 0,
-      restartNonce: 0,
-      error: null,
-    }),
 }))
