@@ -1,4 +1,4 @@
-import type { Group, Skeleton } from 'three'
+import type { Group, Skeleton, SkinnedMesh } from 'three'
 import type { BoneRotations, RootOffset } from './pose'
 
 export type CharacterPresetId = 'male' | 'female' | 'old' | 'child'
@@ -45,6 +45,7 @@ export type RigDimensions = {
 
 export type CharacterObject = {
   root: Group
+  body: SkinnedMesh
   skeleton: Skeleton
   presetId: CharacterPresetId
   color: string

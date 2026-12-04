@@ -46,6 +46,7 @@ export function createCharacter(presetId: CharacterPresetId): CharacterObject {
 
   return {
     root: built.root,
+    body: meshes.body,
     skeleton: built.skeleton,
     presetId,
     color: preset.color,

@@ -8,7 +8,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "concurrently -k \"vite\" \"tsx watch server/index.ts\"",
+    "dev": "node tools/ensure-dev-ports.mjs && concurrently -k \"vite\" \"tsx watch server/index.ts\"",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "start": "tsx server/index.ts",
@@ -21,7 +21,10 @@
     "smoke": "node tools/smoke.mjs",
     "smoke:pose": "node tools/pose-smoke.mjs",
     "smoke:ik": "node tools/ik-smoke.mjs",
-    "test:ik": "tsx tools/ik-solve-test.ts"
+    "smoke:anim": "node tools/anim-smoke.mjs",
+    "test:ik": "tsx tools/ik-solve-test.ts",
+    "test:retarget": "tsx tools/retarget-test.ts",
+    "test:anim-ground": "tsx tools/anim-ground-test.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

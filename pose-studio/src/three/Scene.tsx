@@ -2,6 +2,7 @@ import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { usePoseStore } from '../store/usePoseStore'
 import { useViewStore } from '../store/useViewStore'
+import { AnimationController } from './anim/AnimationController'
 import { Character } from './character/Character'
 import { IKHandles } from './pose/IKHandles'
 import { PoseController } from './pose/PoseController'
@@ -54,6 +55,7 @@ export function Scene() {
 
       <Character />
       <PoseController />
+      <AnimationController />
       <SelectionMarker />
       <IKHandles />
 

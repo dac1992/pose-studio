@@ -9,6 +9,7 @@ import type {
 } from '../types/pose'
 import { ZERO_ROTATION } from '../types/pose'
 import { applyPoseToCharacter } from '../three/pose/applyPose'
+import { captureAnimationForManualEdit } from '../three/anim/animationBridge'
 import { mirrorBoneName, mirrorBoneRotations } from '../three/pose/mirrorPose'
 import {
   getLimbTipPosition,
@@ -46,6 +47,7 @@ type PoseState = PoseHistoryState & {
   setRootOffset: (axis: 0 | 1 | 2, value: number) => void
   setPoleAngle: (limb: LimbId, value: number) => void
   setIkDragging: (dragging: boolean) => void
+  replacePose: (bones: BoneRotations, rootOffset: RootOffset) => void
   beginTransaction: () => void
   endTransaction: () => void
   undo: () => void
@@ -87,7 +89,11 @@ export const usePoseStore = create<PoseState>((set, get) => ({
 
   selectBone: (bone) => set({ selectedBone: bone }),
 
-  setBoneRotation: (bone, axis, value) =>
+  replacePose: (bones, rootOffset) =>
+    set({ bones, rootOffset }),
+
+  setBoneRotation: (bone, axis, value) => {
+    captureAnimationForManualEdit()
     set((state) => {
       const current = state.bones[bone] ?? ZERO_ROTATION
       const nextBones: BoneRotations = {
@@ -95,9 +101,11 @@ export const usePoseStore = create<PoseState>((set, get) => ({
         [bone]: { ...current, [axis]: clampRotation(value) },
       }
       return applyChange(state, nextBones, state.rootOffset)
-    }),
+    })
+  },
 
-  setBoneRotations: (rotations) =>
+  setBoneRotations: (rotations) => {
+    captureAnimationForManualEdit()
     set((state) => {
       const nextBones: BoneRotations = { ...state.bones }
       for (const [name, rotation] of Object.entries(rotations)) {
@@ -108,9 +116,11 @@ export const usePoseStore = create<PoseState>((set, get) => ({
         }
       }
       return applyChange(state, nextBones, state.rootOffset)
-    }),
+    })
+  },
 
-  setRootOffset: (axis, value) =>
+  setRootOffset: (axis, value) => {
+    captureAnimationForManualEdit()
     set((state) => {
       const nextOffset: RootOffset = [
         state.rootOffset[0],
@@ -119,7 +129,8 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       ]
       nextOffset[axis] = clampRoot(value)
       return applyChange(state, state.bones, nextOffset)
-    }),
+    })
+  },
 
   setPoleAngle: (limb, value) => {
     const character = useCharacterStore.getState().character
@@ -127,6 +138,7 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       return
     }
 
+    captureAnimationForManualEdit()
     const state = get()
     const angle = ((Math.round(value) % 360) + 360) % 360
     const nextAngles: PoleAngles = { ...state.poleAngles, [limb]: angle }
@@ -154,10 +166,12 @@ export const usePoseStore = create<PoseState>((set, get) => ({
 
   setIkDragging: (isIkDragging) => set({ isIkDragging }),
 
-  beginTransaction: () =>
+  beginTransaction: () => {
+    captureAnimationForManualEdit()
     set((state) =>
       state.transaction ? state : { transaction: snapshotOf(state) },
-    ),
+    )
+  },
 
   endTransaction: () =>
     set((state) => {
@@ -177,7 +191,8 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       }
     }),
 
-  undo: () =>
+  undo: () => {
+    captureAnimationForManualEdit()
     set((state) => {
       if (state.past.length === 0) {
         return state
@@ -194,9 +209,11 @@ export const usePoseStore = create<PoseState>((set, get) => ({
         future,
         transaction: null,
       }
-    }),
+    })
+  },
 
-  redo: () =>
+  redo: () => {
+    captureAnimationForManualEdit()
     set((state) => {
       if (state.future.length === 0) {
         return state
@@ -212,9 +229,11 @@ export const usePoseStore = create<PoseState>((set, get) => ({
         future,
         transaction: null,
       }
-    }),
+    })
+  },
 
-  resetPose: () =>
+  resetPose: () => {
+    captureAnimationForManualEdit()
     set((state) => {
       const resetBones = cloneBones(state.defaults)
       const resetOffset: RootOffset = [0, 0, 0]
@@ -229,9 +248,11 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       }
 
       return applyChange(state, resetBones, resetOffset)
-    }),
+    })
+  },
 
-  mirrorPose: () =>
+  mirrorPose: () => {
+    captureAnimationForManualEdit()
     set((state) => {
       const nextBones = mirrorBoneRotations(state.bones)
       const nextOffset: RootOffset = [
@@ -247,7 +268,8 @@ export const usePoseStore = create<PoseState>((set, get) => ({
         ...applyChange(state, nextBones, nextOffset),
         selectedBone: nextSelected,
       }
-    }),
+    })
+  },
 
   groundPose: () => {
     const character = useCharacterStore.getState().character
@@ -255,6 +277,7 @@ export const usePoseStore = create<PoseState>((set, get) => ({
       return
     }
 
+    captureAnimationForManualEdit()
     const state = get()
     applyPoseToCharacter(character, state.bones, state.rootOffset)
     const lowest = character.getLowestFootY()

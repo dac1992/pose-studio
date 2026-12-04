@@ -1,5 +1,6 @@
 import { EmptyHint } from '../ui/EmptyHint'
 import { PanelSection } from '../ui/PanelSection'
+import { ActionLibrary } from '../panels/ActionLibrary'
 import { CharacterPanel } from '../panels/CharacterPanel'
 import { ColorPanel } from '../panels/ColorPanel'
 import { FaceMarkerToggle } from '../panels/FaceMarkerToggle'
@@ -19,8 +20,8 @@ export function LeftPanel() {
         <FaceMarkerToggle />
       </PanelSection>
 
-      <PanelSection title="动作库" hint="16 个动作">
-        <EmptyHint>动作素材安装后显示在这里</EmptyHint>
+      <PanelSection title="动作库" hint="4 个动作">
+        <ActionLibrary />
       </PanelSection>
 
       <PanelSection title="自定义姿势">
