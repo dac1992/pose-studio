@@ -4,7 +4,11 @@ import { useCharacterStore } from '../../store/useCharacterStore'
 const iconButtonClass =
   'flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/5 hover:text-zinc-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
 
-export function TopBar() {
+type TopBarProps = {
+  onOpenSettings: () => void
+}
+
+export function TopBar({ onOpenSettings }: TopBarProps) {
   const presetId = useCharacterStore((state) => state.presetId)
   const color = useCharacterStore((state) => state.color)
   const preset = CHARACTER_PRESETS[presetId]
@@ -29,10 +33,10 @@ export function TopBar() {
       <div className="flex items-center gap-1">
         <button
           type="button"
+          onClick={onOpenSettings}
           className={iconButtonClass}
           aria-label="API 设置"
-          title="暂未开放"
-          disabled
+          title="API 设置"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="3" />

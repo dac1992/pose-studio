@@ -4,6 +4,7 @@ export const STORAGE_KEYS = {
   character: 'pose-studio:character',
   pose: 'pose-studio:pose',
   savedPoses: 'pose-studio:saved-poses',
+  settings: 'pose-studio:settings',
 } as const
 
 type StorageEnvelope = {

@@ -1,8 +1,9 @@
 import type { BoneRotations } from '../types/pose'
+import type { GestureId } from '../../shared/gestures'
 
+export type { GestureId }
 export type HandSide = 'Left' | 'Right'
 export type FingerKey = 'Thumb' | 'Index' | 'Middle' | 'Ring' | 'Pinky'
-export type GestureId = 'open' | 'fist' | 'half' | 'thumbsUp' | 'point' | 'v'
 
 export type FingerCurls = Record<FingerKey, number>
 
