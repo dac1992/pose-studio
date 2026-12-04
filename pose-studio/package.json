@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "export:sample": "tsx tools/export-sample.ts",
     "export:samples": "tsx tools/export-sample.ts all",
+    "export:full": "tsx tools/export-full-sample.ts",
     "validate:glb": "node tools/validate-glb.mjs",
     "verify:samples": "tsx tools/export-sample.ts all && node tools/validate-glb.mjs tools/output/character-male.glb tools/output/character-female.glb tools/output/character-old.glb tools/output/character-child.glb",
     "screenshot": "node tools/screenshot.mjs",
@@ -23,11 +24,13 @@
     "smoke:ik": "node tools/ik-smoke.mjs",
     "smoke:anim": "node tools/anim-smoke.mjs",
     "smoke:actions": "node tools/actions-smoke.mjs",
+    "smoke:export": "node tools/export-smoke.mjs",
     "smoke:webgl": "node tools/webgl-fallback-smoke.mjs",
     "smoke:orbit": "node tools/orbit-smoke.mjs",
     "test:ik": "tsx tools/ik-solve-test.ts",
     "test:retarget": "tsx tools/retarget-test.ts",
-    "test:anim-ground": "tsx tools/anim-ground-test.ts"
+    "test:anim-ground": "tsx tools/anim-ground-test.ts",
+    "test:export-validation": "tsx tools/export-validation-test.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

@@ -23,6 +23,13 @@ def main() -> int:
         return 2
 
     path = args[0]
+    expected_actions = None
+    if len(args) > 1:
+        try:
+            expected_actions = int(args[1])
+        except ValueError:
+            expected_actions = None
+
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=path)
 
@@ -70,6 +77,10 @@ def main() -> int:
         failures.append(f"armature not named Armature: {armatures[0].name}")
     if not any(obj.name.startswith("Character") for obj in empties):
         failures.append("missing Character root empty")
+    if expected_actions is not None and len(actions) != expected_actions:
+        failures.append(
+            f"expected {expected_actions} actions, got {len(actions)}"
+        )
 
     if failures:
         for failure in failures:

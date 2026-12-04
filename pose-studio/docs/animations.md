@@ -75,3 +75,18 @@ npm run test:anim-ground   # 16 动作 × 4 体型（feet/body 模式）最低�
 npm run smoke:anim         # 核心播放控制/手动捕获/重播/撤销粒度
 npm run smoke:actions      # 16 个动作逐个播放并截图
 ```
+
+## 导出动画到 GLB
+
+- 导出面板可勾选 16 个动作，并把当前姿势写成 1 帧 `CurrentPose`，最多 17 条动画
+- 动作片段名使用动作 ID（idle/walk/...），Blender Action Editor 直接可见
+- GLTFExporter 的动画轨道名不允许冒号；导出动画时骨骼名临时 `mixamorig:Hips` → `mixamorig_Hips`，轨道名同步，导出后恢复。静态导出仍保留冒号
+- 关闭「包含面部朝向块」后，导出网格从 2 个变 1 个（drawCalls 2 → 1）
+- 导出会先捕获当前动画帧并暂停，`CurrentPose` 就是导出瞬间的姿势
+- `npm run export:full` 生成 Node 版 17 动画样例；`npm run smoke:export` 走浏览器面板导出
+
+Blender 验收：
+
+```bash
+blender --background --python tools/verify-blender.py -- tools/output/browser-animated.glb 17
+```

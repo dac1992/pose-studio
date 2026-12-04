@@ -177,6 +177,7 @@ await finalSpineX.fill('30')
 await finalSpineX.press('Enter')
 await page.waitForTimeout(300)
 
+await page.getByRole('button', { name: '全不选' }).click()
 const downloadPromise = page.waitForEvent('download', { timeout: 15000 })
 await page.getByRole('button', { name: '导出 GLB' }).click()
 const download = await downloadPromise

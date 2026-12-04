@@ -182,6 +182,7 @@ const thumbY = await readAxis('mixamorig:LeftHandThumb1', '左手拇指1', 'Y')
 console.log(`[finger] left thumb spread 100 -> Y=${thumbY}`)
 check(near(thumbY, 30, 2), `thumb spread Y expected 30, got ${thumbY}`)
 
+await page.getByRole('button', { name: '全不选' }).click()
 const downloadPromise = page.waitForEvent('download', { timeout: 15000 })
 await page.getByRole('button', { name: '导出 GLB' }).click()
 const download = await downloadPromise

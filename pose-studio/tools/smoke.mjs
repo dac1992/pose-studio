@@ -63,6 +63,7 @@ if (customColor.toLowerCase() !== restoredColor.toLowerCase()) {
 }
 
 async function exportTo(path) {
+  await page.getByRole('button', { name: '全不选' }).click()
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 })
   await page.getByRole('button', { name: '导出 GLB' }).click()
   const download = await downloadPromise
