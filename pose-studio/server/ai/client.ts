@@ -1,6 +1,8 @@
 import type { AIConfig } from '../../shared/aiConfig'
 
 const TIMEOUT_MS = 30_000
+const USER_AGENT = 'pose-studio/0.1'
+const OPENCODE_SESSION = `ses_${crypto.randomUUID()}`
 
 export class AIServiceError extends Error {
   status: number
@@ -27,6 +29,8 @@ function authHeaders(config: AIConfig): Record<string, string> {
   return {
     Authorization: `Bearer ${config.apiKey}`,
     'Content-Type': 'application/json',
+    'User-Agent': USER_AGENT,
+    'x-opencode-session': OPENCODE_SESSION,
   }
 }
 

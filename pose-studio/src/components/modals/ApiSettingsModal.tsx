@@ -143,7 +143,7 @@ export function ApiSettingsModal({
                 baseUrl: event.target.value,
               }))
             }
-            placeholder="https://api.example.com/v1"
+            placeholder="https://opencode.ai/inference/go/openai/v1"
             aria-label="Base URL"
             spellCheck={false}
             className={INPUT_CLASS}
@@ -188,7 +188,7 @@ export function ApiSettingsModal({
                 model: event.target.value,
               }))
             }
-            placeholder="gpt-4o-mini / deepseek-chat / ..."
+            placeholder="kimi-k3 / deepseek-chat / ..."
             aria-label="模型名"
             spellCheck={false}
             className={INPUT_CLASS}
@@ -196,7 +196,9 @@ export function ApiSettingsModal({
         </label>
 
         <p className="mt-3 rounded border border-white/5 bg-black/20 px-2.5 py-2 text-[10px] leading-relaxed text-zinc-500">
-          支持 OpenAI 兼容接口（/chat/completions）；Key 只保存在本机浏览器，通过本地 Node 代理转发，不会写进前端源码或构建产物。
+          OpenCode Go：Base URL 填 https://opencode.ai/inference/go/openai/v1，模型填 kimi-k3（或 /inference/go/v1/models 里的 ID），Key 填 Console 的 oc_sk_...。
+          <br />
+          支持其他 OpenAI 兼容接口（/chat/completions）；Key 只保存在本机浏览器，通过本地 Node 代理转发，不会写进前端源码或构建产物。
           <br />
           公开部署时必须改为服务端保存 Key，不能把配置留在浏览器里。
         </p>

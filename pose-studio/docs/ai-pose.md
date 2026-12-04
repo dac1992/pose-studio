@@ -66,3 +66,12 @@ Vite 开发服务器把 `/api` 代理到 `127.0.0.1:8787`。
 - 默认请求 JSON 模式（`response_format: json_object`），上游 4xx 拒绝时自动回退为文本模式并提取 JSON。
 - 手势使用 `gesture`（全局）和 `fingers`（按左右手）表达，取值：张开、握拳、半握、点赞、指人、V字。
 - 测试：`npm run test:ai-proxy`、`npm run test:prompt-geometry`。
+
+## OpenCode Go
+
+- Base URL：`https://opencode.ai/inference/go/openai/v1`
+- 模型：`kimi-k3`，完整列表 `GET https://opencode.ai/inference/go/v1/models`
+- Key：Console 的 API Key，格式 `oc_sk_...`
+- 代理会发送 `Authorization: Bearer <key>`、`User-Agent: pose-studio/0.1`、稳定会话头 `x-opencode-session: ses_...`
+- Go 的模型列表在 `https://opencode.ai/inference/go/v1/models`，不在 OpenAI 基路径下；「测试连接」在 `/models` 不可用时会自动用一次 chat 请求验证
+- Go 面向 coding agent 流量；如果 Console 判定 pose 请求不属于支持范围，改用支持 OpenAI 兼容接口的普通 API Key，或通过本机 `opencode run` 调用 Go 模型

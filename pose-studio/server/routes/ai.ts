@@ -43,11 +43,45 @@ aiRouter.post('/test', async (req, res, next) => {
       models: models.slice(0, 50),
     })
   } catch (error) {
-    if (error instanceof AIServiceError) {
-      res
-        .status(error.status)
-        .json({ ok: false, error: error.message })
+    if (error instanceof AIServiceError && error.status === 401) {
+      res.status(401).json({ ok: false, error: error.message })
       return
+    }
+    if (error instanceof AIServiceError) {
+      try {
+        await chatCompletion(
+          parsed.data,
+          [{ role: 'user', content: 'ping' }],
+          {
+            deadline: Date.now() + 15_000,
+            jsonMode: false,
+          },
+        )
+        res.json({
+          ok: true,
+          message: `连接成功，模型 ${parsed.data.model} 可用（/models 不可用，已用 chat 验证）`,
+          modelAvailable: true,
+        })
+        return
+      } catch (chatError) {
+        if (
+          chatError instanceof AIServiceError &&
+          chatError.status === 401
+        ) {
+          res
+            .status(401)
+            .json({ ok: false, error: chatError.message })
+          return
+        }
+        res.status(502).json({
+          ok: false,
+          error:
+            chatError instanceof Error
+              ? chatError.message
+              : '上游连接失败',
+        })
+        return
+      }
     }
     next(error)
   }

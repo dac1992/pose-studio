@@ -32,6 +32,15 @@ function check(condition: boolean, message: string) {
 
 const fake = createServer((req, res) => {
   if (req.url === '/v1/models') {
+    const session = req.headers['x-opencode-session']
+    check(
+      typeof session === 'string' && session.startsWith('ses_'),
+      'missing x-opencode-session header',
+    )
+    check(
+      req.headers['user-agent'] === 'pose-studio/0.1',
+      'missing custom user-agent',
+    )
     if (req.headers.authorization !== 'Bearer test-key') {
       res.writeHead(401, { 'Content-Type': 'application/json' })
       res.end(JSON.stringify({ error: { message: 'bad key' } }))
