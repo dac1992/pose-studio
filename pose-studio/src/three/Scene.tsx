@@ -69,7 +69,11 @@ export function Scene() {
         minDistance={1.2}
         maxDistance={8}
         maxPolarAngle={Math.PI / 2 - 0.02}
-        mouseButtons={{ MIDDLE: THREE.MOUSE.PAN }}
+        mouseButtons={{
+          LEFT: THREE.MOUSE.ROTATE,
+          MIDDLE: THREE.MOUSE.PAN,
+          RIGHT: THREE.MOUSE.PAN,
+        }}
       />
     </>
   )
